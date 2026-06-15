@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memento Mori</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg-start: #2c2c2e;
+    --bg-end: #1c1c1c;
+    --card-bg: rgba(255,255,255,0.08);
+    --card-border: rgba(255,255,255,0.16);
+    --card-shadow: 0 8px 32px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.12);
+    --text-primary: #f5f5f7;
+    --text-secondary: rgba(245,245,247,0.6);
+    --text-tertiary: rgba(245,245,247,0.4);
+    --text-quaternary: rgba(245,245,247,0.3);
+    --control-bg: rgba(255,255,255,0.06);
+    --control-bg-hover: rgba(255,255,255,0.12);
+    --control-border: rgba(255,255,255,0.15);
+    --icon-stroke: rgba(245,245,247,0.6);
+    --modal-bg: rgba(255,255,255,0.1);
+    --modal-border: rgba(255,255,255,0.18);
+    --input-bg: rgba(255,255,255,0.08);
+    --input-border: rgba(255,255,255,0.15);
+    --button-bg: rgba(255,255,255,0.06);
+    --button-border: rgba(255,255,255,0.15);
+    --button-primary-bg: rgba(255,255,255,0.18);
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg-start: #eceef1;
+      --bg-end: #d9dbdf;
+      --card-bg: rgba(255,255,255,0.55);
+      --card-border: rgba(0,0,0,0.08);
+      --card-shadow: 0 8px 32px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.6);
+      --text-primary: #1c1c1e;
+      --text-secondary: rgba(28,28,30,0.55);
+      --text-tertiary: rgba(28,28,30,0.38);
+      --text-quaternary: rgba(28,28,30,0.25);
+      --control-bg: rgba(0,0,0,0.04);
+      --control-bg-hover: rgba(0,0,0,0.08);
+      --control-border: rgba(0,0,0,0.1);
+      --icon-stroke: rgba(28,28,30,0.6);
+      --modal-bg: rgba(255,255,255,0.65);
+      --modal-border: rgba(0,0,0,0.08);
+      --input-bg: rgba(0,0,0,0.04);
+      --input-border: rgba(0,0,0,0.1);
+      --button-bg: rgba(0,0,0,0.04);
+      --button-border: rgba(0,0,0,0.1);
+      --button-primary-bg: rgba(0,0,0,0.1);
+    }
+  }
+
+  :root[data-theme="light"] {
+    --bg-start: #eceef1;
+    --bg-end: #d9dbdf;
+    --card-bg: rgba(255,255,255,0.55);
+    --card-border: rgba(0,0,0,0.08);
+    --card-shadow: 0 8px 32px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.6);
+    --text-primary: #1c1c1e;
+    --text-secondary: rgba(28,28,30,0.55);
+    --text-tertiary: rgba(28,28,30,0.38);
+    --text-quaternary: rgba(28,28,30,0.25);
+    --control-bg: rgba(0,0,0,0.04);
+    --control-bg-hover: rgba(0,0,0,0.08);
+    --control-border: rgba(0,0,0,0.1);
+    --icon-stroke: rgba(28,28,30,0.6);
+    --modal-bg: rgba(255,255,255,0.65);
+    --modal-border: rgba(0,0,0,0.08);
+    --input-bg: rgba(0,0,0,0.04);
+    --input-border: rgba(0,0,0,0.1);
+    --button-bg: rgba(0,0,0,0.04);
+    --button-border: rgba(0,0,0,0.1);
+    --button-primary-bg: rgba(0,0,0,0.1);
+  }
+
+  html {
+    height: 100%;
+    background: linear-gradient(160deg, var(--bg-start) 0%, var(--bg-end) 100%);
+    transition: background 0.3s ease;
+  }
+
+  body {
+    min-height: 100%;
+    font-family: -apple-system, "SF Pro Display", "PingFang TC", "Noto Sans TC", sans-serif;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 16px;
+  }
+
+  .card {
+    position: relative;
+    width: 100%;
+    max-width: 560px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 32px;
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    padding: 56px 48px;
+    box-shadow: var(--card-shadow);
+    transition: background 0.3s ease, border-color 0.3s ease;
+  }
+
+  .big-time {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 16px;
+    font-weight: 600;
+  }
+  .big-time .num { font-size: 84px; letter-spacing: -2px; }
+  .big-time .unit { font-size: 24px; color: var(--text-secondary); font-weight: 400; margin-right: 8px; }
+
+  .small-time {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 16px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+  }
+  .small-time .seg { font-size: 32px; font-weight: 500; }
+  .small-time .ms { font-size: 22px; font-weight: 400; min-width: 46px; text-align: left; color: var(--text-tertiary); }
+  .small-time .sep { font-size: 24px; color: var(--text-quaternary); }
+
+  .quote {
+    text-align: center;
+    font-size: 15px;
+    font-style: italic;
+    color: var(--text-tertiary);
+    margin-top: 28px;
+    line-height: 1.6;
+  }
+
+  .glass-btn {
+    position: absolute;
+    top: 20px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--control-border);
+    background: var(--control-bg);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .glass-btn.visible { display: flex; }
+  .glass-btn:hover { background: var(--control-bg-hover); }
+  .glass-btn svg { width: 18px; height: 18px; }
+  .glass-btn path, .glass-btn circle, .glass-btn line {
+    stroke: var(--icon-stroke);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    fill: none;
+  }
+
+  .settings-btn { right: 20px; }
+  .theme-toggle { right: 64px; }
+  .theme-toggle .icon-sun, .theme-toggle .icon-moon { display: none; }
+  .theme-toggle.is-light .icon-sun { display: block; }
+  .theme-toggle:not(.is-light) .icon-moon { display: block; }
+
+  /* modal */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+  }
+  .overlay.hide { display: none; }
+
+  .card.hide { display: none; }
+
+  .modal {
+    width: calc(100% - 80px);
+    max-width: 440px;
+    background: var(--modal-bg);
+    border: 1px solid var(--modal-border);
+    border-radius: 24px;
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .modal h3 { font-size: 20px; font-weight: 500; color: var(--text-primary); margin-bottom: 4px; }
+  .modal label { font-size: 15px; color: var(--text-secondary); }
+  .modal input {
+    width: 100%;
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    color: var(--text-primary);
+    font-size: 17px;
+    outline: none;
+    margin-top: 8px;
+  }
+  .modal-buttons { display: flex; gap: 12px; margin-top: 8px; }
+  .modal-buttons button {
+    flex: 1;
+    padding: 14px;
+    border-radius: 12px;
+    border: 1px solid var(--button-border);
+    background: var(--button-bg);
+    color: var(--text-primary);
+    font-size: 16px;
+    cursor: pointer;
+  }
+  .modal-buttons button.primary {
+    background: var(--button-primary-bg);
+    font-weight: 500;
+  }
+  .modal-buttons button.hide { display: none; }
+
+  .wrapper { position: relative; }
+</style>
+</head>
+<body>
+
+<div class="wrapper">
+  <div class="card hide">
+
+    <button class="glass-btn theme-toggle" id="themeToggle" aria-label="切換深淺色模式" title="切換深淺色模式">
+      <svg class="icon-sun" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="12" cy="12" r="4"></circle>
+        <line x1="12" y1="2" x2="12" y2="4"></line>
+        <line x1="12" y1="20" x2="12" y2="22"></line>
+        <line x1="4.93" y1="4.93" x2="6.34" y2="6.34"></line>
+        <line x1="17.66" y1="17.66" x2="19.07" y2="19.07"></line>
+        <line x1="2" y1="12" x2="4" y2="12"></line>
+        <line x1="20" y1="12" x2="22" y2="12"></line>
+        <line x1="4.93" y1="19.07" x2="6.34" y2="17.66"></line>
+        <line x1="17.66" y1="6.34" x2="19.07" y2="4.93"></line>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+    </button>
+
+    <button class="glass-btn settings-btn" id="settingsBtn" aria-label="設定" title="設定">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 13a7.97 7.97 0 0 0 0-2l2.05-1.6-2-3.46-2.42.97a8 8 0 0 0-1.73-1L14.94 3h-3.88l-.36 2.91a8 8 0 0 0-1.73 1l-2.42-.97-2 3.46L6.6 11a7.97 7.97 0 0 0 0 2l-2.05 1.6 2 3.46 2.42-.97a8 8 0 0 0 1.73 1l.36 2.91h3.88l.36-2.91a8 8 0 0 0 1.73-1l2.42.97 2-3.46L19.4 13z"></path>
+      </svg>
+    </button>
+
+    <div class="big-time">
+      <span class="num" id="years">--</span><span class="unit">年</span>
+      <span class="num" id="days">--</span><span class="unit">天</span>
+    </div>
+
+    <div class="small-time">
+      <span class="seg" id="hours">--</span><span class="sep">:</span>
+      <span class="seg" id="minutes">--</span><span class="sep">:</span>
+      <span class="seg" id="seconds">--</span><span class="sep">:</span>
+      <span class="ms" id="ms">---</span>
+    </div>
+
+    <div class="quote">Memento Mori</div>
+
+  </div>
+
+  <div class="overlay" id="setupOverlay">
+    <div class="modal">
+      <h3>開始之前</h3>
+      <div>
+        <label>出生年月日</label>
+        <input type="text" id="birthDate" placeholder="YYYY/MM/DD">
+      </div>
+      <div>
+        <label>預期壽命（歲）</label>
+        <input type="number" id="lifeExpectancy" value="85" min="1" max="150">
+      </div>
+      <div class="modal-buttons">
+        <button id="setupCancel" class="hide">取消</button>
+        <button class="primary" id="setupConfirm">開始</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'memento-mori-settings';
+const THEME_KEY = 'memento-mori-theme';
+
+let birthDate = null;
+let lifeExpectancyYears = 85;
+
+function parseDateInput(str) {
+  if (!str) return null;
+  const m = str.trim().match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/);
+  if (!m) return null;
+  const date = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return isNaN(date.getTime()) ? null : date;
+}
+
+function formatDateForInput(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}/${m}/${d}`;
+}
+
+function autoFormatDate(e) {
+  const digits = e.target.value.replace(/\D/g, '').slice(0, 8);
+  let formatted = digits;
+  if (digits.length > 4) formatted = digits.slice(0, 4) + '/' + digits.slice(4);
+  if (digits.length > 6) formatted = digits.slice(0, 4) + '/' + digits.slice(4, 6) + '/' + digits.slice(6);
+  e.target.value = formatted;
+}
+
+const birthDateInput = document.getElementById('birthDate');
+const lifeExpectancyInput = document.getElementById('lifeExpectancy');
+birthDateInput.addEventListener('input', autoFormatDate);
+
+// ---- 讀取/寫入本地記憶 ----
+function saveSettings() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      birthDate: formatDateForInput(birthDate),
+      lifeExpectancyYears
+    }));
+  } catch (e) {}
+}
+
+function loadSettings() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    const parsed = parseDateInput(data.birthDate);
+    if (!parsed || !data.lifeExpectancyYears) return null;
+    return { birthDate: parsed, lifeExpectancyYears: data.lifeExpectancyYears };
+  } catch (e) { return null; }
+}
+
+// ---- setup ----
+const setupOverlay = document.getElementById('setupOverlay');
+const settingsBtn = document.getElementById('settingsBtn');
+const setupCancel = document.getElementById('setupCancel');
+const card = document.querySelector('.card');
+
+document.getElementById('setupConfirm').addEventListener('click', () => {
+  const dateVal = birthDateInput.value;
+  const lifeVal = parseFloat(lifeExpectancyInput.value);
+  const parsed = parseDateInput(dateVal);
+  if (!parsed || !lifeVal) return;
+  birthDate = parsed;
+  lifeExpectancyYears = lifeVal;
+  saveSettings();
+  setupOverlay.classList.add('hide');
+  card.classList.remove('hide');
+  settingsBtn.classList.add('visible');
+  themeToggle.classList.add('visible');
+});
+
+setupCancel.addEventListener('click', () => {
+  setupOverlay.classList.add('hide');
+  card.classList.remove('hide');
+});
+
+settingsBtn.addEventListener('click', () => {
+  if (birthDate) {
+    birthDateInput.value = formatDateForInput(birthDate);
+    lifeExpectancyInput.value = lifeExpectancyYears;
+    setupCancel.classList.remove('hide');
+  }
+  card.classList.add('hide');
+  setupOverlay.classList.remove('hide');
+});
+
+// 載入已記憶的設定
+const saved = loadSettings();
+if (saved) {
+  birthDate = saved.birthDate;
+  lifeExpectancyYears = saved.lifeExpectancyYears;
+  setupOverlay.classList.add('hide');
+  card.classList.remove('hide');
+  settingsBtn.classList.add('visible');
+  document.getElementById('themeToggle').classList.add('visible');
+}
+
+// ---- 深淺色模式 ----
+const root = document.documentElement;
+const themeToggle = document.getElementById('themeToggle');
+
+function getEffectiveTheme() {
+  const explicit = root.getAttribute('data-theme');
+  if (explicit) return explicit;
+  return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+}
+
+function updateToggleUI() {
+  themeToggle.classList.toggle('is-light', getEffectiveTheme() === 'light');
+}
+
+// 載入已記憶的主題設定
+try {
+  const savedTheme = localStorage.getItem(THEME_KEY);
+  if (savedTheme === 'light' || savedTheme === 'dark') {
+    root.setAttribute('data-theme', savedTheme);
+  }
+} catch (e) {}
+
+themeToggle.addEventListener('click', () => {
+  const next = getEffectiveTheme() === 'light' ? 'dark' : 'light';
+  root.setAttribute('data-theme', next);
+  try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+  updateToggleUI();
+});
+
+window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
+  if (!root.getAttribute('data-theme')) updateToggleUI();
+});
+
+updateToggleUI();
+
+// ---- countdown loop ----
+function tick() {
+  if (birthDate) {
+    const totalLifeMs = lifeExpectancyYears * 365.25 * 86400000;
+    const elapsedMs = Date.now() - birthDate.getTime();
+    let remainingMs = totalLifeMs - elapsedMs;
+    if (remainingMs < 0) remainingMs = 0;
+
+    const msPerDay = 86400000;
+    const msPerYear = 365.25 * msPerDay;
+
+    const years = Math.floor(remainingMs / msPerYear);
+    let rest = remainingMs - years * msPerYear;
+    const days = Math.floor(rest / msPerDay);
+    rest -= days * msPerDay;
+    const hours = Math.floor(rest / 3600000);
+    rest -= hours * 3600000;
+    const minutes = Math.floor(rest / 60000);
+    rest -= minutes * 60000;
+    const seconds = Math.floor(rest / 1000);
+    const ms = Math.floor(rest % 1000);
+
+    document.getElementById('years').textContent = years;
+    document.getElementById('days').textContent = days;
+    document.getElementById('hours').textContent = String(hours).padStart(2,'0');
+    document.getElementById('minutes').textContent = String(minutes).padStart(2,'0');
+    document.getElementById('seconds').textContent = String(seconds).padStart(2,'0');
+    document.getElementById('ms').textContent = String(ms).padStart(3,'0');
+  }
+  requestAnimationFrame(tick);
+}
+tick();
+</script>
+
+</body>
+</html>
