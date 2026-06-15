@@ -28,6 +28,8 @@
     --button-bg: rgba(255,255,255,0.06);
     --button-border: rgba(255,255,255,0.15);
     --button-primary-bg: rgba(255,255,255,0.18);
+    --toggle-off-bg: rgba(255,255,255,0.12);
+    --toggle-on-bg: rgba(255,255,255,0.4);
   }
 
   @media (prefers-color-scheme: light) {
@@ -52,6 +54,8 @@
       --button-bg: rgba(0,0,0,0.04);
       --button-border: rgba(0,0,0,0.1);
       --button-primary-bg: rgba(0,0,0,0.1);
+      --toggle-off-bg: rgba(0,0,0,0.08);
+      --toggle-on-bg: rgba(28,28,30,0.4);
     }
   }
 
@@ -76,6 +80,8 @@
     --button-bg: rgba(0,0,0,0.04);
     --button-border: rgba(0,0,0,0.1);
     --button-primary-bg: rgba(0,0,0,0.1);
+    --toggle-off-bg: rgba(0,0,0,0.08);
+    --toggle-on-bg: rgba(28,28,30,0.4);
   }
 
   html {
@@ -117,6 +123,7 @@
   }
   .big-time .num { font-size: 84px; letter-spacing: -2px; }
   .big-time .unit { font-size: 24px; color: var(--text-secondary); font-weight: 400; margin-right: 8px; }
+  .big-time .unit:last-child { margin-right: 0; }
 
   .small-time {
     display: flex;
@@ -130,6 +137,20 @@
   .small-time .seg { font-size: 32px; font-weight: 500; }
   .small-time .ms { font-size: 22px; font-weight: 400; min-width: 46px; text-align: left; color: var(--text-tertiary); }
   .small-time .sep { font-size: 24px; color: var(--text-quaternary); }
+
+  @media (max-width: 600px) {
+    .card { padding: 40px 28px; }
+    .big-time { gap: 10px; }
+    .big-time .num { font-size: 56px; letter-spacing: -1px; }
+    .big-time .unit { font-size: 18px; margin-right: 6px; }
+    .small-time { gap: 4px; margin-top: 12px; }
+    .small-time .seg { font-size: 24px; }
+    .small-time .ms { font-size: 16px; min-width: 34px; }
+    .small-time .sep { font-size: 18px; }
+    .quote { font-size: 13px; margin-top: 20px; }
+    .glass-btn { width: 32px; height: 32px; top: 14px; }
+    .settings-btn { right: 14px; }
+  }
 
   .quote {
     text-align: center;
@@ -165,10 +186,6 @@
   }
 
   .settings-btn { right: 20px; }
-  .theme-toggle { right: 64px; }
-  .theme-toggle .icon-sun, .theme-toggle .icon-moon { display: none; }
-  .theme-toggle.is-light .icon-sun { display: block; }
-  .theme-toggle:not(.is-light) .icon-moon { display: block; }
 
   /* modal */
   .overlay {
@@ -227,7 +244,40 @@
   }
   .modal-buttons button.hide { display: none; }
 
-  .wrapper { position: relative; }
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 16px;
+    border-top: 1px solid var(--input-border);
+  }
+  .ios-toggle {
+    position: relative;
+    width: 48px;
+    height: 28px;
+    border-radius: 14px;
+    border: none;
+    padding: 0;
+    background: var(--toggle-off-bg);
+    cursor: pointer;
+    transition: background 0.2s ease;
+    flex-shrink: 0;
+  }
+  .ios-toggle.is-on { background: var(--toggle-on-bg); }
+  .ios-toggle-thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+    transition: transform 0.2s ease;
+  }
+  .ios-toggle.is-on .ios-toggle-thumb { transform: translateX(20px); }
+
+  .wrapper { position: relative; width: 100%; max-width: 560px; min-width: 0; }
 </style>
 </head>
 <body>
@@ -235,24 +285,7 @@
 <div class="wrapper">
   <div class="card hide">
 
-    <button class="glass-btn theme-toggle" id="themeToggle" aria-label="切換深淺色模式" title="切換深淺色模式">
-      <svg class="icon-sun" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="12" cy="12" r="4"></circle>
-        <line x1="12" y1="2" x2="12" y2="4"></line>
-        <line x1="12" y1="20" x2="12" y2="22"></line>
-        <line x1="4.93" y1="4.93" x2="6.34" y2="6.34"></line>
-        <line x1="17.66" y1="17.66" x2="19.07" y2="19.07"></line>
-        <line x1="2" y1="12" x2="4" y2="12"></line>
-        <line x1="20" y1="12" x2="22" y2="12"></line>
-        <line x1="4.93" y1="19.07" x2="6.34" y2="17.66"></line>
-        <line x1="17.66" y1="6.34" x2="19.07" y2="4.93"></line>
-      </svg>
-      <svg class="icon-moon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-      </svg>
-    </button>
-
-    <button class="glass-btn settings-btn" id="settingsBtn" aria-label="設定" title="設定">
+    <button class="glass-btn settings-btn visible" id="settingsBtn" aria-label="設定" title="設定">
       <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
         <circle cx="12" cy="12" r="3"></circle>
         <path d="M19.4 13a7.97 7.97 0 0 0 0-2l2.05-1.6-2-3.46-2.42.97a8 8 0 0 0-1.73-1L14.94 3h-3.88l-.36 2.91a8 8 0 0 0-1.73 1l-2.42-.97-2 3.46L6.6 11a7.97 7.97 0 0 0 0 2l-2.05 1.6 2 3.46 2.42-.97a8 8 0 0 0 1.73 1l.36 2.91h3.88l.36-2.91a8 8 0 0 0 1.73-1l2.42.97 2-3.46L19.4 13z"></path>
@@ -289,6 +322,12 @@
       <div class="modal-buttons">
         <button id="setupCancel" class="hide">取消</button>
         <button class="primary" id="setupConfirm">開始</button>
+      </div>
+      <div class="toggle-row">
+        <label>深色模式</label>
+        <button class="ios-toggle" id="themeToggle" role="switch" aria-checked="false" aria-label="深色模式">
+          <span class="ios-toggle-thumb"></span>
+        </button>
       </div>
     </div>
   </div>
@@ -365,8 +404,6 @@ document.getElementById('setupConfirm').addEventListener('click', () => {
   saveSettings();
   setupOverlay.classList.add('hide');
   card.classList.remove('hide');
-  settingsBtn.classList.add('visible');
-  themeToggle.classList.add('visible');
 });
 
 setupCancel.addEventListener('click', () => {
@@ -391,8 +428,6 @@ if (saved) {
   lifeExpectancyYears = saved.lifeExpectancyYears;
   setupOverlay.classList.add('hide');
   card.classList.remove('hide');
-  settingsBtn.classList.add('visible');
-  document.getElementById('themeToggle').classList.add('visible');
 }
 
 // ---- 深淺色模式 ----
@@ -406,7 +441,9 @@ function getEffectiveTheme() {
 }
 
 function updateToggleUI() {
-  themeToggle.classList.toggle('is-light', getEffectiveTheme() === 'light');
+  const isDark = getEffectiveTheme() === 'dark';
+  themeToggle.classList.toggle('is-on', isDark);
+  themeToggle.setAttribute('aria-checked', String(isDark));
 }
 
 // 載入已記憶的主題設定
